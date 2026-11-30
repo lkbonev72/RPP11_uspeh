@@ -1,28 +1,23 @@
-from pathlib import Path
-
 import pandas as pd
+from audio import create_audio, play_audio
 
-# CSV с измислените оценки за упражнението:
-# https://drive.google.com/file/d/1k76KkRz9iKRKrxuvGJ0Hk-kSg-smFhUf/view?usp=drivesdk
+df = pd.read_csv("ocenki.csv")
+print(f"Заредени ученици: {len(df)}")
 
-CSV_FILE = Path(__file__).with_name("ocenki.csv")
-SUBJECTS = ["Математика", "БЕЛ", "Програмиране"]
+predmeti = ["Математика", "БЕЛ", "Програмиране"]
+df["Успех"] = df[predmeti].mean(axis=1)
 
+for _, row in df.iterrows():
+    print(f"{row['Клас']} - {row['Име']}: {row['Успех']:.2f}")
 
-def main():
-    if not CSV_FILE.is_file():
-        print("Свали ocenki.csv от връзката в main.py и го сложи до този файл.")
-        return
+max_uspeh = df["Успех"].max()
+otlichnici = df[df["Успех"] == max_uspeh]
 
-    students = pd.read_csv(CSV_FILE, encoding="utf-8-sig")
-    print(f"Заредени ученици: {len(students)}")
+print(f"\nНай-висок среден успех: {max_uspeh:.2f}")
+for _, row in otlichnici.iterrows():
+    print(f"{row['Клас']} - {row['Име']}")
 
-    # 1. Добави колона „Среден успех“. Трите оценки са на един ред.
-    # 2. Покажи класа, името и средния успех на всеки ученик.
-    # 3. Намери най-високия успех. Кои редове имат точно тази стойност?
-    # 4. Подай имената от тези редове на create_audio() от audio.py.
-    #    Пусни върнатия WAV файл с play_audio().
-
-
-if __name__ == "__main__":
-    main()
+imena = otlichnici["Име"].tolist()
+if imena:
+    audio_path = create_audio(imena)
+    play_audio(audio_path)
